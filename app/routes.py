@@ -106,12 +106,14 @@ def deployments():
 
 @main.route("/api/incidents", methods=["GET"])
 def incidents():
-    return jsonify({
-        "demo_data": True,
-        "total": len(DEMO_INCIDENTS),
-        "incidents": DEMO_INCIDENTS
-    }), 200
+    incident_manager = current_app.extensions["incident_manager"]
+    incidents_list = incident_manager.list_incidents()
 
+    return jsonify({
+        "demo_data": False,
+        "total": len(incidents_list),
+        "incidents": incidents_list
+    }), 200
 
 @main.route("/api/metrics", methods=["GET"])
 def metrics():

@@ -82,18 +82,74 @@ def test_incidents_endpoint():
     assert response.status_code == 200
     data = response.get_json()
 
-    assert data["demo_data"] is True
-    assert data["total"] == 3
-    assert len(data["incidents"]) == 3
+    assert data["demo_data"] is False
+    assert data["total"] == 0
+    assert data["incidents"] == []
 
-    incident = data["incidents"][0]
-    assert "id" in incident
-    assert "title" in incident
-    assert incident["severity"] in ["low", "medium", "high", "critical"]
-    assert incident["status"] in ["open", "investigating", "resolved"]
-    assert "service" in incident
-    assert "created_at" in incident
+def test_incidents_endpoint_reflects_monitoring_incidents():
+    app = create_app()
+    client = app.test_client()
 
+    incident_manager = app.extensions["incident_manager"]
+    monitor_runner = app.extensions["monitor_runner"]
+
+    monitored_service = monitor_runner.monitored_services[0]
+
+    with patch(
+        "app.monitoring.monitor_service.check_http_health",
+        side_effect=[
+            {
+                "healthy": False,
+                "status_code": 503,
+                "response_time_ms": 50,
+                "error": "Service unavailable",
+            },
+            {
+                "healthy": False,
+                "status_code": 503,
+                "response_time_ms": 50,
+                "error": "Service unavailable",
+            },
+            {
+                "healthy": False,
+                "status_code": 503,
+                "response_time_ms": 50,
+                "error": "Service unavailable",
+            },
+            {
+                "healthy": True,
+                "status_code": 200,
+                "response_time_ms": 40,
+                "error": None,
+            },
+        ],
+    ):
+        monitored_service.check_once()
+        monitored_service.check_once()
+        result = monitored_service.check_once()
+
+        assert result["incident_created"] is True
+
+        # Check the incident through the actual Flask API.
+        response = client.get("/api/incidents")
+        data = response.get_json()
+
+        assert response.status_code == 200
+        assert data["demo_data"] is False
+        assert data["total"] == 1
+        assert data["incidents"][0]["status"] == "open"
+
+        # Simulate service recovery.
+        monitored_service.check_once()
+
+        response = client.get("/api/incidents")
+        data = response.get_json()
+
+        assert response.status_code == 200
+        assert data["total"] == 1
+        assert data["incidents"][0]["status"] == "resolved"
+
+    assert len(incident_manager.list_incidents()) == 1
 
 def test_metrics_endpoint():
     client = create_app().test_client()
