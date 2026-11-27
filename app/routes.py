@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, render_template
 
 from app.demo_data import (
     DEMO_SERVICES,
@@ -199,4 +199,26 @@ def run_monitoring_check():
     return jsonify({
         "demo_data": False,
         "results": results,
+    }), 200
+
+@main.route("/dashboard", methods=["GET"])
+def dashboard_ui():
+    return render_template("dashboard.html")
+
+
+@main.route("/api/monitoring/history", methods=["GET"])
+def monitoring_history():
+    service_name = request.args.get("service", "platform-api")
+
+    history_store = current_app.extensions[
+        "monitoring_history_store"
+    ]
+
+    history = history_store.get_history(service_name)
+
+    return jsonify({
+        "demo_data": False,
+        "service": service_name,
+        "total": len(history),
+        "history": history,
     }), 200

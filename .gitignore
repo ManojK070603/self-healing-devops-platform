@@ -3,3 +3,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+
+# SQLite database and runtime files
+instance/
+*.db
+*.db-wal
+*.db-shm

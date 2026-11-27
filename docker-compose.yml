@@ -1,0 +1,52 @@
+services:
+  api:
+    build: .
+    image: self-healing-platform:latest
+    container_name: self-healing-api
+    command:
+      - gunicorn
+      - --bind
+      - 0.0.0.0:5000
+      - --workers
+      - "2"
+      - --access-logfile
+      - "-"
+      - --error-logfile
+      - "-"
+      - app:create_app()
+    ports:
+      - "5002:5000"
+    environment:
+      MONITORING_DB_PATH: /app/instance/monitoring.db
+    volumes:
+      - monitoring-data:/app/instance
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  monitor:
+    image: self-healing-platform:latest
+    container_name: self-healing-monitor
+    command: ["python", "-m", "app.monitoring.worker"]
+    environment:
+      MONITORING_DB_PATH: /app/instance/monitoring.db
+      MONITORING_TARGET_URL: http://api:5000/health
+    volumes:
+      - monitoring-data:/app/instance
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+
+volumes:
+  monitoring-data:

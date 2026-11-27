@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Healing DevOps Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    <h2>SelfHeal</h2>
+                    <span>DEVOPS PLATFORM</span>
+                </div>
+            </div>
+
+            <div class="nav-label">MONITORING</div>
+            <a class="nav-item active" href="#overview">▦ Dashboard</a>
+            <a class="nav-item" href="#services">◉ Services</a>
+            <a class="nav-item" href="#incidents">⚠ Incidents</a>
+
+            <div class="sidebar-bottom">
+                <span class="online-dot"></span>
+                Monitoring platform
+                <small>Live environment</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">OPERATIONS CENTER</p>
+                    <h1>System Overview</h1>
+                </div>
+                <div class="top-actions">
+                    <span class="live-label"><span class="online-dot"></span> LIVE MONITORING</span>
+                    <button id="checkButton" class="primary-button">↻ Run Health Check</button>
+                </div>
+            </header>
+
+            <section id="overview">
+                <div class="section-heading">
+                    <div>
+                        <h2>Platform Health</h2>
+                        <p>Real-time infrastructure monitoring and performance</p>
+                    </div>
+                    <span id="lastUpdated">Waiting for data...</span>
+                </div>
+
+                <div class="status-banner" id="statusBanner">
+                    <div class="status-symbol">●</div>
+                    <div>
+                        <strong id="overallStatus">Connecting to monitoring service...</strong>
+                        <p id="overallMessage">Retrieving live platform status</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-label">MONITORED SERVICES</span>
+                        <strong id="totalServices">--</strong>
+                        <span class="stat-foot">Services tracked</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">HEALTHY SERVICES</span>
+                        <strong id="healthyServices" class="success-text">--</strong>
+                        <span class="stat-foot">Currently operational</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">SUCCESS RATE</span>
+                        <strong id="successRate">--</strong>
+                        <span class="stat-foot">Health-check success</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">AVG RESPONSE TIME</span>
+                        <strong id="avgResponse">--</strong>
+                        <span class="stat-foot">Monitoring performance</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-grid" id="services">
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Service Status</h2>
+                            <p>Current health of monitored services</p>
+                        </div>
+                        <span class="small-tag">LIVE</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SERVICE</th>
+                                    <th>STATUS</th>
+                                    <th>HTTP</th>
+                                    <th>RESPONSE</th>
+                                    <th>LAST CHECKED</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesTable">
+                                <tr><td colspan="5">Loading services...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Monitoring Metrics</h2>
+                            <p>Health-check history</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-summary">
+                        <span>Recorded checks</span>
+                        <strong id="totalChecks">--</strong>
+                    </div>
+                    <div class="metric-summary">
+                        <span>Healthy checks</span>
+                        <strong id="healthyChecks">--</strong>
+                    </div>
+                    <div class="metric-summary">
+                        <span>Failed checks</span>
+                        <strong id="failedChecks">--</strong>
+                    </div>
+                    <div class="metric-summary">
+                        <span>Latest response</span>
+                        <strong id="latestResponse">--</strong>
+                    </div>
+                    <div class="metric-summary">
+                        <span>Last check</span>
+                        <strong id="latestCheck">--</strong>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel history-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Response Time History</h2>
+                        <p>Recent health-check response times</p>
+                    </div>
+                    <span class="small-tag">LAST 100 CHECKS</span>
+                </div>
+                <div id="historyChart" class="history-chart">
+                    <p>Waiting for monitoring history...</p>
+                </div>
+            </section>
+
+            <section class="panel" id="incidents">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Incidents</h2>
+                        <p>Persisted monitoring incidents</p>
+                    </div>
+                    <span id="incidentCount" class="small-tag">0 INCIDENTS</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>SERVICE</th>
+                                <th>REASON</th>
+                                <th>STATUS</th>
+                                <th>CREATED</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidentsTable">
+                            <tr><td colspan="5">Loading incidents...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer>
+                Self-Healing DevOps Platform <span>•</span> Automated monitoring and recovery
+            </footer>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

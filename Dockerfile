@@ -14,6 +14,9 @@ RUN apt-get update \
     && pip install --no-cache-dir -r requirements.txt \
     && useradd --create-home --uid 10001 appuser
 
+RUN mkdir -p /app/instance \
+    && chown appuser:appuser /app/instance
+
 COPY --chown=appuser:appuser app/ ./app/
 
 USER appuser
